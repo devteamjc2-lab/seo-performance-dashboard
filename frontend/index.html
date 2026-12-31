@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SEO Performance Dashboard</title>
+<script src="https://cdn.tailwindcss.com"></script>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+  <div class="flex min-h-screen">
+    <!-- Left Sidebar -->
+    <aside class="w-64 bg-slate-900 text-white hidden md:flex flex-col justify-between">
+      <div>
+        <div class="p-6 text-2xl font-bold border-b border-slate-800">
+          SEO<span class="text-indigo-400">Pulse</span>
+        </div>
+        <nav class="p-4 space-y-2 text-sm">
+          <a href="#" class="flex items-center px-4 py-3 rounded-lg bg-indigo-600 text-white font-medium">Overview</a>
+          <a href="#keywords-section" class="flex items-center px-4 py-3 rounded-lg text-slate-300 hover:bg-slate-800 transition">Keyword Rankings</a>
+          <a href="#" class="flex items-center px-4 py-3 rounded-lg text-slate-300 hover:bg-slate-800 transition">Technical Audit</a>
+          <a href="#" class="flex items-center px-4 py-3 rounded-lg text-slate-300 hover:bg-slate-800 transition">Backlink Profile</a>
+        </nav>
+      </div>
+      <div class="p-4 border-t border-slate-800 text-xs text-slate-400">
+        Connected: Google Search Console
+      </div>
+    </aside>
+
+    <!-- Main Dashboard Area -->
+    <main class="flex-1 p-6 lg:p-10">
+      <!-- Top Header -->
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
+        <div>
+          <h1 class="text-2xl font-bold text-slate-900">SEO Performance Dashboard</h1>
+          <p class="text-sm text-slate-500">Track organic traffic, impressions, and keyword positions</p>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <select id="rangeFilter" onchange="fetchDashboardData()" class="bg-white border border-slate-300 text-sm rounded-lg px-3.5 py-2 shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="7d">Last 7 Days</option>
+            <option value="28d">Last 28 Days</option>
+            <option value="90d">Last 90 Days</option>
+          </select>
+          <button onclick="fetchDashboardData()" class="bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium px-4 py-2 rounded-lg shadow-sm transition">
+            Refresh
+          </button>
+        </div>
+      </div>
+
+      <!-- KPI Summary Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+        <!-- Total Clicks -->
+        <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
+          <p class="text-sm font-medium text-slate-500">Total Clicks</p>
+          <div class="flex items-baseline justify-between mt-3">
+            <h2 id="kpiClicks" class="text-2xl font-bold text-slate-900">--</h2>
+            <span id="kpiClicksGrowth" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700">--</span>
+          </div>
+        </div>
+
+        <!-- Total Impressions -->
+        <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
+          <p class="text-sm font-medium text-slate-500">Total Impressions</p>
+          <div class="flex items-baseline justify-between mt-3">
+            <h2 id="kpiImpressions" class="text-2xl font-bold text-slate-900">--</h2>
+            <span id="kpiImpressionsGrowth" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700">--</span>
+          </div>
+        </div>
+
+        <!-- Average CTR -->
+        <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
+          <p class="text-sm font-medium text-slate-500">Average CTR</p>
+          <div class="flex items-baseline justify-between mt-3">
+            <h2 id="kpiCtr" class="text-2xl font-bold text-slate-900">--</h2>
+            <span id="kpiCtrGrowth" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-700">--</span>
+          </div>
+        </div>
+
+        <!-- Average Position -->
+        <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
+          <p class="text-sm font-medium text-slate-500">Average Position</p>
+          <div class="flex items-baseline justify-between mt-3">
+            <h2 id="kpiPosition" class="text-2xl font-bold text-slate-900">--</h2>
+            <span id="kpiPositionGrowth" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700">--</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Traffic Line Chart -->
+      <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm mb-8">
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-base font-semibold text-slate-900">Organic Clicks vs Impressions</h3>
+        </div>
+        <div class="h-72">
+          <canvas id="seoChart"></canvas>
+        </div>
+      </div>
+
+      <!-- Top Keywords Table -->
+      <div id="keywords-section" class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="p-6 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <h3 class="text-base font-semibold text-slate-900">Top Ranking Keywords</h3>
+          <input type="text" id="keywordSearch" onkeyup="filterKeywords()" placeholder="Search keyword..." class="border border-slate-300 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50 text-slate-500 text-xs uppercase tracking-wider border-b border-slate-200">
+                <th class="py-3.5 px-6">Keyword</th>
+                <th class="py-3.5 px-6">Target URL</th>
+                <th class="py-3.5 px-6">Position</th>
+                <th class="py-3.5 px-6">Volume</th>
+                <th class="py-3.5 px-6">Clicks</th>
+                <th class="py-3.5 px-6">CTR</th>
+              </tr>
+            </thead>
+            <tbody id="keywordsBody" class="divide-y divide-slate-200 text-sm">
+              <!-- Table rows will be populated dynamically -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    let seoChartInstance = null;
+    let allKeywords = [];
+
+    // Fetch SEO metrics from the backend API
+    async function fetchDashboardData() {
+      const range = document.getElementById('rangeFilter').value;
+      const res = await fetch(`/api/dashboard?range=${range}`);
+      console.log(res);
+      const data = await res.json();
+
+      // Update KPI summary cards
+      document.getElementById('kpiClicks').textContent = data.summary.clicks;
+      document.getElementById('kpiClicksGrowth').textContent = data.summary.clicksGrowth;
+      document.getElementById('kpiImpressions').textContent = data.summary.impressions;
+      document.getElementById('kpiImpressionsGrowth').textContent = data.summary.impressionsGrowth;
+      document.getElementById('kpiCtr').textContent = data.summary.ctr;
+      document.getElementById('kpiCtrGrowth').textContent = data.summary.ctrGrowth;
+      document.getElementById('kpiPosition').textContent = data.summary.position;
+      document.getElementById('kpiPositionGrowth').textContent = data.summary.positionGrowth;
+
+      // Render chart and keyword table
+      renderChart(data.chart);
+      allKeywords = data.keywords;
+      renderKeywordsTable(allKeywords);
+    }
+
+    // Initialize or update the Chart.js line graph
+    function renderChart(chartData) {
+      const ctx = document.getElementById('seoChart').getContext('2d');
+      if (seoChartInstance) seoChartInstance.destroy();
+
+      seoChartInstance = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: chartData.labels,
+          datasets: [
+            {
+              label: 'Clicks',
+              data: chartData.clicks,
+              borderColor: '#4f46e5',
+              backgroundColor: 'rgba(79, 70, 229, 0.1)',
+              tension: 0.35,
+              fill: true,
+              yAxisID: 'y'
+            },
+            {
+              label: 'Impressions',
+              data: chartData.impressions,
+              borderColor: '#10b981',
+              borderDash: [5, 5],
+              tension: 0.35,
+              yAxisID: 'y1'
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          scales: {
+            y: { type: 'linear', position: 'left' },
+            y1: { type: 'linear', position: 'right', grid: { drawOnChartArea: false } }
+          }
+        }
+      });
+    }
+
+    // Populate the keywords table rows
+    function renderKeywordsTable(list) {
+      const tbody = document.getElementById('keywordsBody');
+      tbody.innerHTML = list.map(row => `
+        <tr class="hover:bg-slate-50 transition">
+          <td class="py-3.5 px-6 font-medium text-slate-900">${row.keyword}</td>
+          <td class="py-3.5 px-6 text-slate-500 text-xs font-mono">${row.url}</td>
+          <td class="py-3.5 px-6">
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold ${row.position <= 3 ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}">
+              #${row.position}
+            </span>
+          </td>
+          <td class="py-3.5 px-6 text-slate-600">${row.volume}</td>
+          <td class="py-3.5 px-6 font-semibold text-slate-900">${row.clicks.toLocaleString()}</td>
+          <td class="py-3.5 px-6 text-slate-600">${row.ctr}</td>
+        </tr>
+      `).join('');
+    }
+
+    // Filter keywords based on search input
+    function filterKeywords() {
+      const query = document.getElementById('keywordSearch').value.toLowerCase();
+      const filtered = allKeywords.filter(k => k.keyword.toLowerCase().includes(query));
+      renderKeywordsTable(filtered);
+    }
+
+    // Load initial dashboard data on page load
+    fetchDashboardData();
+  </script>
+</body>
+</html>
